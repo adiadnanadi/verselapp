@@ -31,6 +31,8 @@ import {
 } from '@/components/ui/chart'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { AdminStats } from '@/lib/admin-stats'
+import type { AdminUserRow } from '@/lib/admin-users'
+import { AdminUsersSection } from '@/components/admin/admin-users-section'
 
 const dailyConfig = {
   count: {
@@ -84,7 +86,15 @@ function TopList({ title, icon, items }: { title: string; icon: React.ReactNode;
   )
 }
 
-export function AdminStatsView({ stats, email }: { stats: AdminStats; email: string }) {
+export function AdminStatsView({
+  stats,
+  users,
+  email,
+}: {
+  stats: AdminStats
+  users: AdminUserRow[]
+  email: string
+}) {
   const router = useRouter()
   const [refreshing, setRefreshing] = useState(false)
 
@@ -112,8 +122,10 @@ export function AdminStatsView({ stats, email }: { stats: AdminStats; email: str
             Nazad
           </Button>
           <div>
-            <h1 className="text-xl font-bold sm:text-2xl">Statistika posjeta</h1>
-            <p className="text-sm text-muted-foreground">Odakle ljudi ulaze — zadnjih 30 dana</p>
+            <h1 className="text-xl font-bold sm:text-2xl">Admin panel</h1>
+            <p className="text-sm text-muted-foreground">
+              Korisnici, pristup i statistika posjeta — zadnjih 30 dana
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -124,6 +136,8 @@ export function AdminStatsView({ stats, email }: { stats: AdminStats; email: str
           </Button>
         </div>
       </div>
+
+      <AdminUsersSection users={users} />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {cards.map(c => (

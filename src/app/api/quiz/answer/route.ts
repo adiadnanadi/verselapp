@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { getAuthUserId } from '@/lib/auth'
 import { rateLimit } from '@/lib/rate-limit'
+import { getAccessInfo, accessDenied } from '@/lib/access'
 import { parseOptions } from '@/lib/quiz-engine'
 
 const schema = z.object({
@@ -13,6 +14,9 @@ const schema = z.object({
 export async function POST(req: Request) {
   const userId = await getAuthUserId()
   if (!userId) return NextResponse.json({ error: 'Niste prijavljeni.' }, { status: 401 })
+  const access = await getAccessInfo(userId)
+  if (!access) return NextResponse.json({ error: 'Niste prijavljeni.' }, { status: 401 })
+  if (!access.allowed) return accessDenied(access)
   const rl = rateLimit(`quiz:${userId}`, 60, 60_000)
   if (!rl.ok) {
     return NextResponse.json({ error: 'Previše zahtjeva.' }, { status: 429 })

@@ -9,11 +9,12 @@ import { Dashboard } from '@/components/quiz/dashboard'
 import { QuizPlayer } from '@/components/quiz/quiz-player'
 import { Results } from '@/components/quiz/results'
 import { StatsView } from '@/components/quiz/stats-view'
-import { api } from '@/lib/client'
+import { AccessExpired } from '@/components/quiz/access-expired'
+import { api, ApiError } from '@/lib/client'
 import type { UserInfo, QuizMode } from '@/lib/types'
 import { toast } from 'sonner'
 
-type View = 'landing' | 'auth' | 'dashboard' | 'quiz' | 'results' | 'stats'
+type View = 'landing' | 'auth' | 'dashboard' | 'quiz' | 'results' | 'stats' | 'expired'
 
 interface ActiveQuiz {
   sessionId: string
@@ -28,6 +29,7 @@ function App() {
   const [view, setView] = useState<View>('landing')
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null)
+  const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
     api
@@ -41,6 +43,38 @@ function App() {
       .finally(() => setBooting(false))
   }, [])
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await api.me()
+      setUser(res.user)
+    } catch {
+      /* mrežna greška — zadrži postojeće stanje */
+    }
+  }, [])
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 15_000)
+    return () => clearInterval(id)
+  }, [])
+
+  const userId = user?.id
+
+  useEffect(() => {
+    if (!userId) return
+    const id = setInterval(() => {
+      refreshUser()
+    }, 30_000)
+    return () => clearInterval(id)
+  }, [userId, refreshUser])
+
+  useEffect(() => {
+    const onAccessExpired = () => {
+      refreshUser()
+    }
+    window.addEventListener('kviz:access-expired', onAccessExpired)
+    return () => window.removeEventListener('kviz:access-expired', onAccessExpired)
+  }, [refreshUser])
+
   const handleStart = useCallback(
     async (params: { subject: string; school: string; mode: 'UCENJE' | 'TEST'; count?: number; topic?: string | null }) => {
       try {
@@ -48,10 +82,15 @@ function App() {
         setActiveQuiz({ sessionId: res.sessionId, mode: res.mode as QuizMode, subject: res.subject, school: res.school })
         setView('quiz')
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Greška pri pokretanju kviza.')
+        if (err instanceof ApiError && err.code === 'ACCESS_EXPIRED') {
+          toast.error('Pristup je istekao. Pošalji zahtjev adminu za produženje.')
+          refreshUser()
+        } else {
+          toast.error(err instanceof Error ? err.message : 'Greška pri pokretanju kviza.')
+        }
       }
     },
-    []
+    [refreshUser]
   )
 
   const handleLogout = useCallback(async () => {
@@ -84,12 +123,15 @@ function App() {
   }
 
   const requiresAuth = view === 'dashboard' || view === 'quiz' || view === 'results' || view === 'stats'
-  const effectiveView: View = requiresAuth && !user ? 'auth' : view
+  const accessExpired =
+    !!user && !user.isAdmin && new Date(user.accessUntil).getTime() <= now
+  const effectiveView: View =
+    requiresAuth && !user ? 'auth' : accessExpired && requiresAuth ? 'expired' : view
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <AppHeader
-        user={effectiveView === 'landing' ? user : user}
+        user={user}
         onHome={handleHome}
         onLogout={handleLogout}
         onStats={() => setView('stats')}
@@ -150,6 +192,10 @@ function App() {
         )}
 
         {effectiveView === 'stats' && <StatsView onBack={handleHome} />}
+
+        {effectiveView === 'expired' && user && (
+          <AccessExpired user={user} onRefresh={refreshUser} onLogout={handleLogout} />
+        )}
       </div>
 
       <footer className="mt-auto border-t border-border/60 py-6">

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { hashPassword, createSessionToken, setAuthCookie } from '@/lib/auth'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
+import { accessFieldsFor } from '@/lib/access'
 
 const schema = z.object({
   token: z.string().regex(/^[a-f0-9]{64}$/, 'Neispravan link'),
@@ -55,5 +56,7 @@ export async function POST(req: Request) {
 
   const sessionToken = await createSessionToken(user.id, user.email)
   await setAuthCookie(sessionToken)
-  return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email } })
+  return NextResponse.json({
+    user: { id: user.id, name: user.name, email: user.email, ...accessFieldsFor(user) },
+  })
 }

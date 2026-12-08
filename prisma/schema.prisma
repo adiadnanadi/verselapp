@@ -22,6 +22,8 @@ model User {
   verificationToken  String?       @unique
   resetToken         String?       @unique // link za reset lozinke (jednokratni)
   resetTokenExpiresAt DateTime?
+  accessUntil        DateTime? // do kada traje pristup; null = probni period (createdAt + 1h)
+  accessRequestedAt  DateTime? // kada je korisnik zatražio produženje pristupa
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
   quizSessions       QuizSession[]

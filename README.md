@@ -21,7 +21,7 @@ Postgres, pa oba hosta mogu koristiti istu bazu bez gubljenja podataka.
    | `DATABASE_URL` | Neon connection string (ako je pooled, dodaj i `DIRECT_URL`) |
    | `AUTH_SECRET` | dugi nasumični string (`openssl rand -base64 48`) |
    | `APP_URL` | `https://eksternamatura.vercel.app` |
-   | `ADMIN_EMAILS` | opciono — emailovi za `/admin` |
+   | `ADMIN_EMAILS` | emailovi koji imaju pristup `/admin` (npr. tvoj nalog) |
    | `BREVO_API_KEY` | opciono — slanje verifikacionih emailova |
 
 4. **Deploy.** Build automatski radi:
@@ -35,6 +35,19 @@ Postgres, pa oba hosta mogu koristiti istu bazu bez gubljenja podataka.
 
 5. Provjeri `https://<domena>/api/quiz/meta` — treba vratiti JSON sa brojem
    pitanja (status 200).
+
+## Pristup i naplata (trial)
+
+- Novi korisnik automatski dobija **1 sat** pristupa od registracije.
+- U gornjem uglu korisnik vidi preostalo vrijeme (npr. `Pristup: 59min`).
+- Kada pristup istekne, prikazuje se ekran **„Pristup je istekao“** sa dugmetom
+  **„Zatraži produženje“**; zahtjev se pojavi u admin panelu.
+- Admin panel je na `/admin`. Pristup imaju samo emailovi iz `ADMIN_EMAILS`.
+  U panelu je tabela korisnika (ime, email, rok), ručni datum/vrijeme,
+  brzi dugmići **+1 / +7 / +30 dana** i opcija **Ukloni** pristup.
+- Admin nalog je izuzet od ograničenja (neograničen pristup).
+- Ovo je ručno odobravanje, bez online plaćanja. Stripe/PayPal se može dodati
+  kasnije ako zatreba.
 
 ## Lokalno pokretanje
 

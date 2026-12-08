@@ -1,9 +1,25 @@
 import { identifyVisit } from '@/lib/visit-client'
 
+export class ApiError extends Error {
+  status: number
+  code?: string
+
+  constructor(message: string, status: number, code?: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
 async function handle<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    throw new Error((data as { error?: string }).error || `Greška ${res.status}`)
+    const payload = data as { error?: string; code?: string }
+    if (payload.code === 'ACCESS_EXPIRED' && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('kviz:access-expired'))
+    }
+    throw new ApiError(payload.error || `Greška ${res.status}`, res.status, payload.code)
   }
   return data as T
 }
@@ -58,6 +74,20 @@ export const api = {
   },
 
   logout: () => fetch('/api/auth/logout', { method: 'POST' }).then(() => undefined),
+
+  requestAccess: () =>
+    fetch('/api/access/request', { method: 'POST' }).then(r =>
+      handle<{ ok: boolean; requestedAt?: string; admin?: boolean }>(r)
+    ),
+
+  adminSetAccess: (body: { userId: string; accessUntil: string }) =>
+    fetch('/api/admin/access', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).then(r =>
+      handle<{ ok: boolean; user: import('./types').UserInfo }>(r)
+    ),
 
   meta: () => fetch('/api/quiz/meta').then(r => handle<import('./types').QuizMeta>(r)),
 

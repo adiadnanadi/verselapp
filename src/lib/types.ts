@@ -2,6 +2,10 @@ export interface UserInfo {
   id: string
   name: string
   email: string
+  accessUntil: string
+  accessExpired: boolean
+  isAdmin: boolean
+  accessRequestedAt: string | null
 }
 
 export interface OptionItem {

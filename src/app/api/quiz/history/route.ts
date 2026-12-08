@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getAuthUserId } from '@/lib/auth'
+import { getAccessInfo, accessDenied } from '@/lib/access'
 
 export async function GET() {
   const userId = await getAuthUserId()
   if (!userId) return NextResponse.json({ error: 'Niste prijavljeni.' }, { status: 401 })
+  const access = await getAccessInfo(userId)
+  if (!access) return NextResponse.json({ error: 'Niste prijavljeni.' }, { status: 401 })
+  if (!access.allowed) return accessDenied(access)
 
   const sessions = await db.quizSession.findMany({
     where: { userId, status: 'ZAVRSEN' },

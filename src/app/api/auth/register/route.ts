@@ -6,6 +6,7 @@ import { hashPassword, createSessionToken, setAuthCookie } from '@/lib/auth'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { sendVerificationEmail } from '@/lib/mailer'
 import { apiError } from '@/lib/api-error'
+import { TRIAL_MS, accessFieldsFor } from '@/lib/access'
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Ime mora imati najmanje 2 slova').max(60),
@@ -50,7 +51,13 @@ async function handleRegister(req: Request) {
   const passwordHash = await hashPassword(password)
   const verificationToken = randomBytes(32).toString('hex')
   const user = await db.user.create({
-    data: { name, email, passwordHash, verificationToken },
+    data: {
+      name,
+      email,
+      passwordHash,
+      verificationToken,
+      accessUntil: new Date(Date.now() + TRIAL_MS),
+    },
   })
 
   // Pošalji verifikacioni email; ako SMTP nije podešen ili slanje stvarno
@@ -66,7 +73,7 @@ async function handleRegister(req: Request) {
   const token = await createSessionToken(user.id, user.email)
   await setAuthCookie(token)
   return NextResponse.json({
-    user: { id: user.id, name: user.name, email: user.email },
+    user: { id: user.id, name: user.name, email: user.email, ...accessFieldsFor(user) },
     needsVerification: false,
   })
 }

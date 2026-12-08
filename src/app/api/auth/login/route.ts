@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { verifyPassword, createSessionToken, setAuthCookie } from '@/lib/auth'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { apiError } from '@/lib/api-error'
+import { accessFieldsFor } from '@/lib/access'
 
 const schema = z.object({
   email: z.string().trim().toLowerCase().email('Neispravan email'),
@@ -54,5 +55,7 @@ async function handleLogin(req: Request) {
   }
   const token = await createSessionToken(user.id, user.email)
   await setAuthCookie(token)
-  return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email } })
+  return NextResponse.json({
+    user: { id: user.id, name: user.name, email: user.email, ...accessFieldsFor(user) },
+  })
 }

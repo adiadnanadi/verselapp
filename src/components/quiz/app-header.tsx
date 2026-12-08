@@ -3,6 +3,7 @@
 import { GraduationCap, Moon, Sun, LogOut, Home, BarChart3 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
+import { AccessBadge } from '@/components/quiz/access-badge'
 import type { UserInfo } from '@/lib/types'
 
 export function AppHeader({
@@ -45,7 +46,8 @@ export function AppHeader({
                 <BarChart3 className="h-4 w-4" />
                 Statistika
               </Button>
-              <span className="hidden max-w-[140px] truncate rounded-full bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground md:inline-block">
+              <AccessBadge user={user} />
+              <span className="hidden max-w-[140px] truncate rounded-full bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground lg:inline-block">
                 {user.name}
               </span>
             </>
