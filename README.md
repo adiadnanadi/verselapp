@@ -1,0 +1,57 @@
+# Kviz Matura — Vercel (Neon Postgres)
+
+Next.js 16 + Prisma/Postgres aplikacija sa dva moda igranja (učenje i test),
+registracijom, statistikom i zaštitom od skrejpanja pitanja.
+
+Ovaj repo je **Vercel verzija** — odvojen od Render deploya. Baza je Neon
+Postgres, pa oba hosta mogu koristiti istu bazu bez gubljenja podataka.
+
+## Vercel deploy
+
+1. **Neon baza** — na [neon.com](https://neon.com) napravi besplatan projekat i
+   kopiraj connection string (`postgresql://...?sslmode=require`).
+   Ako već imaš bazu od Render deploya: Render → servis → Environment →
+   `DATABASE_URL` (ista vrijednost radi i ovdje).
+2. **Vercel** — New Project → Import Git Repository → izaberi
+   `adiadnanadi/eksternamatura-vercel`.
+3. **Environment Variables** (Production + Preview):
+
+   | Varijabla | Vrijednost |
+   | --- | --- |
+   | `DATABASE_URL` | Neon connection string (ako je pooled, dodaj i `DIRECT_URL`) |
+   | `AUTH_SECRET` | dugi nasumični string (`openssl rand -base64 48`) |
+   | `APP_URL` | `https://eksternamatura.vercel.app` |
+   | `ADMIN_EMAILS` | opciono — emailovi za `/admin` |
+   | `BREVO_API_KEY` | opciono — slanje verifikacionih emailova |
+
+4. **Deploy.** Build automatski radi:
+
+   ```text
+   prisma generate → prisma db push → seed (samo ako je baza prazna) → next build
+   ```
+
+   Ako je baza već punjena (npr. preko Render deploya), seed se preskače i
+   korisnici/historija ostaju netaknuti.
+
+5. Provjeri `https://<domena>/api/quiz/meta` — treba vratiti JSON sa brojem
+   pitanja (status 200).
+
+## Lokalno pokretanje
+
+```bash
+npm install
+cp .env.example .env        # upiši DATABASE_URL + AUTH_SECRET
+npm run db:push             # kreira tabele u Postgres bazi
+npm run seed                # ubacuje 1581 pitanje (preskače ako baza nije prazna)
+npm run dev                 # http://localhost:3000
+```
+
+## Skripte
+
+| Komanda | Opis |
+| --- | --- |
+| `npm run dev` | razvojni server |
+| `npm run build` / `npm start` | produkcijski build / start |
+| `npm run db:push` | uskladi šemu baze sa `prisma/schema.prisma` |
+| `npm run seed` | ubaci pitanja (idempotentno) |
+| `npm run lint` | ESLint provjera |
