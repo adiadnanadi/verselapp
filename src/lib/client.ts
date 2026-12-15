@@ -92,7 +92,8 @@ export const api = {
   adminBroadcast: (body: {
     subject: string
     message: string
-    audience: 'ALL' | 'VERIFIED' | 'ACTIVE'
+    audience: 'ALL' | 'VERIFIED' | 'ACTIVE' | 'CUSTOM'
+    recipientEmail?: string
     test?: boolean
   }) =>
     fetch('/api/admin/broadcast', {
@@ -107,6 +108,7 @@ export const api = {
         sent: number
         failed?: number
         error?: string
+        recipient?: string
       }>(r)
     ),
 

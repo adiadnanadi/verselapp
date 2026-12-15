@@ -37,6 +37,12 @@ import { BROADCAST_PRESETS, pickBroadcastPreset } from '@/lib/broadcast-presets'
 import { buildBroadcastEmail } from '@/lib/email-template'
 import { toast } from 'sonner'
 
+type AudienceChoice = BroadcastAudience | 'CUSTOM'
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+}
+
 export function AdminBroadcastSection({
   configured,
   summary,
@@ -48,7 +54,8 @@ export function AdminBroadcastSection({
   adminEmail: string
   appUrl: string
 }) {
-  const [audience, setAudience] = useState<BroadcastAudience>('ALL')
+  const [audience, setAudience] = useState<AudienceChoice>('ALL')
+  const [customEmail, setCustomEmail] = useState('')
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState<'test' | 'send' | null>(null)
@@ -57,7 +64,15 @@ export function AdminBroadcastSection({
   const [previewOpen, setPreviewOpen] = useState(false)
 
   const recipientCount =
-    audience === 'ALL' ? summary.total : audience === 'VERIFIED' ? summary.verified : summary.active
+    audience === 'ALL'
+      ? summary.total
+      : audience === 'VERIFIED'
+        ? summary.verified
+        : audience === 'ACTIVE'
+          ? summary.active
+          : isValidEmail(customEmail)
+            ? 1
+            : 0
 
   const previewHtml = useMemo(
     () =>
@@ -109,13 +124,19 @@ export function AdminBroadcastSection({
       toast.error('Poruka mora imati najmanje 10 znakova.')
       return
     }
+    const customTarget = audience === 'CUSTOM' ? customEmail.trim().toLowerCase() : ''
     if (!test) {
+      if (audience === 'CUSTOM' && !isValidEmail(customTarget)) {
+        toast.error('Upiši ispravan email primaoca.')
+        return
+      }
       if (recipientCount === 0) {
         toast.error('Nema primalaca za odabranu grupu.')
         return
       }
+      const targetLabel = audience === 'CUSTOM' ? customTarget : `${recipientCount} korisnika`
       const ok = window.confirm(
-        `Poslati email na ${recipientCount} korisnika?\n\nNaslov: ${s}\n\nOvo se ne može poništiti.`
+        `Poslati email na ${targetLabel}?\n\nNaslov: ${s}\n\nOvo se ne može poništiti.`
       )
       if (!ok) return
     }
@@ -123,7 +144,13 @@ export function AdminBroadcastSection({
     setSending(test ? 'test' : 'send')
     setLastResult(null)
     try {
-      const res = await api.adminBroadcast({ subject: s, message: m, audience, test })
+      const res = await api.adminBroadcast({
+        subject: s,
+        message: m,
+        audience,
+        test,
+        recipientEmail: audience === 'CUSTOM' ? customTarget : undefined,
+      })
       if (test) {
         toast.success(`Test email je poslan na ${adminEmail}. Provjeri inbox i spam.`)
         setLastResult(`Test email poslan na ${adminEmail}.`)
@@ -135,6 +162,10 @@ export function AdminBroadcastSection({
           const detail = res.error ? ` (${res.error})` : ''
           toast.warning(`Poslano ${sent}/${total}. Neuspjelo: ${failed}${detail}`)
           setLastResult(`Poslano ${sent}/${total}, neuspjelo ${failed}${detail}.`)
+        } else if (audience === 'CUSTOM') {
+          const target = res.recipient || customTarget
+          toast.success(`Email poslan na ${target}.`)
+          setLastResult(`Uspješno poslano na ${target}.`)
         } else {
           toast.success(`Email poslan na ${sent} ${sent === 1 ? 'adresu' : 'adresa'}.`)
           setLastResult(`Uspješno poslano na ${sent}/${total}.`)
@@ -231,7 +262,7 @@ export function AdminBroadcastSection({
             <label className="text-xs font-medium">Primalac</label>
             <Select
               value={audience}
-              onValueChange={v => setAudience(v as BroadcastAudience)}
+              onValueChange={v => setAudience(v as AudienceChoice)}
               disabled={sending !== null}
             >
               <SelectTrigger className="w-full rounded-xl">
@@ -241,10 +272,32 @@ export function AdminBroadcastSection({
                 <SelectItem value="ALL">Svi korisnici ({summary.total})</SelectItem>
                 <SelectItem value="VERIFIED">Potvrđen email ({summary.verified})</SelectItem>
                 <SelectItem value="ACTIVE">Aktivni pristup ({summary.active})</SelectItem>
+                <SelectItem value="CUSTOM">Drugi email (unesi)</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
+
+        {audience === 'CUSTOM' && (
+          <div className="space-y-1.5">
+            <label htmlFor="broadcast-custom-email" className="text-xs font-medium">
+              Email primaoca
+            </label>
+            <Input
+              id="broadcast-custom-email"
+              type="email"
+              value={customEmail}
+              onChange={e => setCustomEmail(e.target.value)}
+              placeholder="npr. ime@primjer.com"
+              disabled={sending !== null}
+              className="rounded-xl sm:max-w-sm"
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Email se šalje samo na ovu adresu. Ako je registrovan na Kviz Matura, dobit će i
+              link za odjavu.
+            </p>
+          </div>
+        )}
 
         <div className="space-y-1.5">
           <label htmlFor="broadcast-message" className="text-xs font-medium">
@@ -262,8 +315,15 @@ export function AdminBroadcastSection({
           />
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
             <span>
-              {message.length}/6000 znakova · {recipientCount} primalaca
-              {summary.optedOut > 0 ? ` · ${summary.optedOut} odjavljeno` : ''}
+              {message.length}/6000 znakova ·{' '}
+              {audience === 'CUSTOM'
+                ? isValidEmail(customEmail)
+                  ? '1 primalac'
+                  : 'upiši email primaoca'
+                : `${recipientCount} primalaca`}
+              {audience !== 'CUSTOM' && summary.optedOut > 0
+                ? ` · ${summary.optedOut} odjavljeno`
+                : ''}
             </span>
             {lastResult && (
               <span className="inline-flex items-center gap-1 font-medium text-foreground">

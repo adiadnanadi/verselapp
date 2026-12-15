@@ -6,7 +6,7 @@ import { isAdminEmail } from '@/lib/admin'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { apiError } from '@/lib/api-error'
 import { isEmailConfigured } from '@/lib/mailer'
-import { sendBroadcast, sendBroadcastTest } from '@/lib/broadcast'
+import { sendBroadcast, sendBroadcastTest, sendBroadcastToEmail } from '@/lib/broadcast'
 
 export const maxDuration = 60
 
@@ -21,8 +21,23 @@ const schema = z.object({
     .trim()
     .min(10, 'Poruka mora imati najmanje 10 znakova.')
     .max(6000, 'Poruka može imati najviše 6000 znakova.'),
-  audience: z.enum(['ALL', 'VERIFIED', 'ACTIVE']).default('ALL'),
+  audience: z.enum(['ALL', 'VERIFIED', 'ACTIVE', 'CUSTOM']).default('ALL'),
+  recipientEmail: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Neispravan email primaoca.')
+    .optional()
+    .or(z.literal('')),
   test: z.boolean().optional().default(false),
+}).superRefine((val, ctx) => {
+  if (!val.test && val.audience === 'CUSTOM' && !val.recipientEmail) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['recipientEmail'],
+      message: 'Upiši email primaoca.',
+    })
+  }
 })
 
 export async function POST(req: Request) {
@@ -51,7 +66,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const { subject, message, audience, test } = parsed.data
+    const { subject, message, audience, recipientEmail, test } = parsed.data
 
     if (test) {
       const rl = rateLimit(`broadcast-test:${session.uid}:${clientIp(req)}`, 5, 60_000)
@@ -81,6 +96,44 @@ export async function POST(req: Request) {
         )
       }
       return NextResponse.json({ ok: true, test: true, sent: 1, total: 1, failed: 0 })
+    }
+
+    if (audience === 'CUSTOM') {
+      const rlCustom = rateLimit(`broadcast-custom:${session.uid}`, 30, 10 * 60_000)
+      if (!rlCustom.ok) {
+        return NextResponse.json(
+          { error: `Previše slanja u kratkom vremenu. Pokušaj za ${rlCustom.retryAfterSec}s.` },
+          { status: 429 }
+        )
+      }
+      const toEmail = (recipientEmail || '').toLowerCase()
+      if (!toEmail) {
+        return NextResponse.json({ error: 'Upiši email primaoca.' }, { status: 400 })
+      }
+      const target = await db.user.findUnique({
+        where: { email: toEmail },
+        select: { id: true, name: true },
+      })
+      const res = await sendBroadcastToEmail({
+        email: toEmail,
+        name: target?.name,
+        userId: target?.id ?? null,
+        subject,
+        message,
+      })
+      if (!res.ok) {
+        return NextResponse.json(
+          { error: `Email nije poslan: ${res.error || 'nepoznata greška'}` },
+          { status: 502 }
+        )
+      }
+      return NextResponse.json({
+        ok: true,
+        total: 1,
+        sent: 1,
+        failed: 0,
+        recipient: toEmail,
+      })
     }
 
     const rl = rateLimit(`broadcast:${session.uid}`, 3, 10 * 60_000)

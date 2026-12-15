@@ -82,6 +82,30 @@ export async function getBroadcastSummary(): Promise<BroadcastSummary> {
   return { total, verified, active, optedOut }
 }
 
+export async function sendBroadcastToEmail(opts: {
+  email: string
+  name?: string
+  userId?: string | null
+  subject: string
+  message: string
+}): Promise<{ ok: boolean; error?: string }> {
+  if (!isEmailConfigured()) return { ok: false, error: 'BREVO_API_KEY nije podešen.' }
+  const { html, text } = buildBroadcastEmail({
+    subject: opts.subject,
+    message: opts.message,
+    unsubscribeUrl: opts.userId ? unsubscribeUrl(opts.userId) : undefined,
+    appUrl: APP_URL,
+  })
+  return brevoSendBatch([
+    {
+      to: [{ email: opts.email, ...(opts.name ? { name: opts.name } : {}) }],
+      subject: opts.subject,
+      htmlContent: html,
+      textContent: text,
+    },
+  ])
+}
+
 export async function sendBroadcastTest(opts: {
   userId: string
   email: string
@@ -89,22 +113,14 @@ export async function sendBroadcastTest(opts: {
   subject: string
   message: string
 }): Promise<{ ok: boolean; error?: string }> {
-  if (!isEmailConfigured()) return { ok: false, error: 'BREVO_API_KEY nije podešen.' }
   const subject = `[TEST] ${opts.subject}`
-  const { html, text } = buildBroadcastEmail({
+  return sendBroadcastToEmail({
+    email: opts.email,
+    name: opts.name,
+    userId: opts.userId,
     subject,
     message: opts.message,
-    unsubscribeUrl: unsubscribeUrl(opts.userId),
-    appUrl: APP_URL,
   })
-  return brevoSendBatch([
-    {
-      to: [{ email: opts.email, name: opts.name }],
-      subject,
-      htmlContent: html,
-      textContent: text,
-    },
-  ])
 }
 
 export async function sendBroadcast(opts: {

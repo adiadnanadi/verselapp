@@ -106,14 +106,20 @@ function preheaderText(message: string): string {
 export function buildBroadcastEmail(opts: {
   subject: string
   message: string
-  unsubscribeUrl: string
+  unsubscribeUrl?: string
   appUrl: string
 }): { html: string; text: string } {
   const subjectHtml = escapeHtml(opts.subject)
   const appUrl = escapeHtml(opts.appUrl)
-  const unsub = escapeHtml(opts.unsubscribeUrl)
+  const unsub = opts.unsubscribeUrl ? escapeHtml(opts.unsubscribeUrl) : ''
   const bodyHtml = renderMessage(opts.message)
   const preheader = escapeHtml(preheaderText(opts.message))
+  const footerNote = unsub
+    ? `Dobio/la si ovaj email jer imaš nalog na <a href="${appUrl}" style="color:#059669;text-decoration:underline;font-weight:600;">Kviz Matura</a>.`
+    : `Ovaj email ti je poslao <a href="${appUrl}" style="color:#059669;text-decoration:underline;font-weight:600;">Kviz Matura</a>.`
+  const footerUnsub = unsub
+    ? `<br/><a href="${unsub}" style="color:#6b7280;text-decoration:underline;">Odjavi se od obavještenja</a>`
+    : ''
 
   const html = `<!DOCTYPE html>
 <html lang="bs">
@@ -154,8 +160,7 @@ export function buildBroadcastEmail(opts: {
           </tr>
           <tr>
             <td style="padding:18px 10px 0;text-align:center;font-size:12px;line-height:1.7;color:#6b7280;">
-              Dobio/la si ovaj email jer imaš nalog na <a href="${appUrl}" style="color:#059669;text-decoration:underline;font-weight:600;">Kviz Matura</a>.<br/>
-              <a href="${unsub}" style="color:#6b7280;text-decoration:underline;">Odjavi se od obavještenja</a>
+              ${footerNote}${footerUnsub}
             </td>
           </tr>
         </table>
@@ -165,7 +170,10 @@ export function buildBroadcastEmail(opts: {
 </body>
 </html>`
 
-  const text = `${plainText(opts.message)}\n\n—\nKviz Matura · ${opts.appUrl}\nOdjavi se od obavještenja: ${opts.unsubscribeUrl}`
+  const unsubLine = opts.unsubscribeUrl
+    ? `\nOdjavi se od obavještenja: ${opts.unsubscribeUrl}`
+    : ''
+  const text = `${plainText(opts.message)}\n\n—\nKviz Matura · ${opts.appUrl}${unsubLine}`
 
   return { html, text }
 }

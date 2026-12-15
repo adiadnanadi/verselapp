@@ -53,7 +53,8 @@ Postgres, pa oba hosta mogu koristiti istu bazu bez gubljenja podataka.
 
 U admin panelu (`/admin`), sekcija **„Pošalji email korisnicima“**, admin može
 poslati email svim registrovanim korisnicima (ili samo onima sa potvrđenim
-emailom / aktivnim pristupom).
+emailom / aktivnim pristupom), kao i na **jedan proizvoljan email** preko opcije
+**„Drugi email (unesi)“**.
 
 - Emailovi idu preko **Brevo API-ja** (isti ključ kao verifikacija):
   1. Napravi nalog na [brevo.com](https://www.brevo.com) (free plan: 300 emailova/dan).
