@@ -63,9 +63,13 @@ emailom / aktivnim pristupom).
   4. U Vercel → Environment Variables dodaj `BREVO_API_KEY`, opciono
      `BREVO_SENDER_EMAIL` i `BREVO_SENDER_NAME`, pa redeploy.
 - Prvo klikni **„Pošalji test meni“** da provjeriš da slanje radi.
-- Poruka je običan tekst: prazan red pravi novi pasus, linkovi postaju
-  klikabilni. Na dno se automatski dodaje link za odjavu (korisnik može da se
-  odjavi, a odjavljeni se preskaču pri slanju).
+- Dugme **„Generiši email“** automatski popuni naslov i poruku gotovim,
+  vizuelno lijepim emailom (više varijanti — klikni ponovo za drugu), a
+  **„Pregled“** prikaže tačno kako će email izgledati u inboxu.
+- Formatiranje u poruci: `**podebljano**`, `- stavka liste`, `## podnaslov`;
+  prazan red pravi novi pasus, linkovi postaju klikabilni. Na dno se automatski
+  dodaje link za odjavu (korisnik može da se odjavi, a odjavljeni se preskaču
+  pri slanju).
 - Ako `BREVO_API_KEY` nije podešen, dugmad za slanje su zaključana uz uputu.
 
 ## Lokalno pokretanje

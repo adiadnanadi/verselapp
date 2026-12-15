@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getSessionUser } from '@/lib/auth'
 import { isAdminEmail } from '@/lib/admin'
-import { isEmailConfigured } from '@/lib/mailer'
+import { APP_URL, isEmailConfigured } from '@/lib/mailer'
 import { getBroadcastSummary } from '@/lib/broadcast'
 import { loadAdminStats } from '@/lib/admin-stats'
 import { loadAdminUsers } from '@/lib/admin-users'
@@ -25,6 +25,7 @@ export default async function AdminPage() {
       email={session.email}
       emailConfigured={isEmailConfigured()}
       broadcastSummary={broadcastSummary}
+      appUrl={APP_URL}
     />
   )
 }

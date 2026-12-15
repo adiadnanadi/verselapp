@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { TRIAL_MS } from '@/lib/access'
 import { APP_URL, brevoSendBatch, isEmailConfigured, type BrevoMessage } from '@/lib/mailer'
+import { buildBroadcastEmail } from '@/lib/email-template'
 
 export type BroadcastAudience = 'ALL' | 'VERIFIED' | 'ACTIVE'
 
@@ -45,89 +46,6 @@ export function verifyUnsubscribeToken(userId: string, token: string): boolean {
 
 export function unsubscribeUrl(userId: string): string {
   return `${APP_URL}/api/email/unsubscribe?u=${encodeURIComponent(userId)}&t=${unsubscribeToken(userId)}`
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-function linkify(escaped: string): string {
-  return escaped.replace(
-    /(https?:\/\/[^\s<]+)/g,
-    url => `<a href="${url}" style="color:#059669;text-decoration:underline;">${url}</a>`
-  )
-}
-
-export function buildBroadcastEmail(opts: {
-  subject: string
-  message: string
-  userId: string
-}): { html: string; text: string } {
-  const subjectHtml = escapeHtml(opts.subject)
-  const unsub = unsubscribeUrl(opts.userId)
-
-  const blocks = opts.message
-    .replace(/\r\n/g, '\n')
-    .split(/\n{2,}/)
-    .map(b => b.trim())
-    .filter(Boolean)
-
-  const blocksHtml = blocks
-    .map(
-      b =>
-        `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#374151;">${linkify(
-          escapeHtml(b)
-        ).replace(/\n/g, '<br/>')}</p>`
-    )
-    .join('')
-
-  const html = `<!DOCTYPE html>
-<html lang="bs">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${subjectHtml}</title>
-</head>
-<body style="margin:0;padding:0;background-color:#f3f6f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f6f4;padding:28px 14px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-          <tr>
-            <td style="padding:0 0 16px;text-align:center;">
-              <span style="display:inline-block;background-color:#059669;color:#ffffff;font-size:15px;font-weight:700;letter-spacing:0.2px;padding:9px 16px;border-radius:12px;">Kviz Matura</span>
-            </td>
-          </tr>
-          <tr>
-            <td style="background-color:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:30px 26px;">
-              <h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;font-weight:700;color:#111827;">${subjectHtml}</h1>
-              <div>${blocksHtml}</div>
-              <div style="margin-top:28px;">
-                <a href="${APP_URL}" style="display:inline-block;background-color:#059669;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:12px;">Otvori Kviz Matura</a>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:16px 8px 0;text-align:center;font-size:12px;line-height:1.6;color:#6b7280;">
-              Dobio/la si ovaj email jer imaš nalog na <a href="${APP_URL}" style="color:#059669;text-decoration:underline;">Kviz Matura</a>.<br/>
-              <a href="${unsub}" style="color:#6b7280;text-decoration:underline;">Odjavi se od obavještenja</a>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`
-
-  const text = `${opts.message}\n\n—\nKviz Matura · ${APP_URL}\nOdjavi se od obavještenja: ${unsub}`
-
-  return { html, text }
 }
 
 function audienceWhere(audience: BroadcastAudience): Prisma.UserWhereInput {
@@ -176,7 +94,8 @@ export async function sendBroadcastTest(opts: {
   const { html, text } = buildBroadcastEmail({
     subject,
     message: opts.message,
-    userId: opts.userId,
+    unsubscribeUrl: unsubscribeUrl(opts.userId),
+    appUrl: APP_URL,
   })
   return brevoSendBatch([
     {
@@ -213,7 +132,8 @@ export async function sendBroadcast(opts: {
       const { html, text } = buildBroadcastEmail({
         subject: opts.subject,
         message: opts.message,
-        userId: r.id,
+        unsubscribeUrl: unsubscribeUrl(r.id),
+        appUrl: APP_URL,
       })
       return {
         to: [{ email: r.email, name: r.name }],

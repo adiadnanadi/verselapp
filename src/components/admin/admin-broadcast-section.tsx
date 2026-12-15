@@ -1,18 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
+  Eye,
   FlaskConical,
   Info,
   Loader2,
   Mail,
   Send,
+  Sparkles,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -24,25 +33,66 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/client'
 import type { BroadcastAudience, BroadcastSummary } from '@/lib/broadcast'
+import { BROADCAST_PRESETS, pickBroadcastPreset } from '@/lib/broadcast-presets'
+import { buildBroadcastEmail } from '@/lib/email-template'
 import { toast } from 'sonner'
 
 export function AdminBroadcastSection({
   configured,
   summary,
   adminEmail,
+  appUrl,
 }: {
   configured: boolean
   summary: BroadcastSummary
   adminEmail: string
+  appUrl: string
 }) {
   const [audience, setAudience] = useState<BroadcastAudience>('ALL')
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState<'test' | 'send' | null>(null)
   const [lastResult, setLastResult] = useState<string | null>(null)
+  const [presetId, setPresetId] = useState<string | undefined>(undefined)
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   const recipientCount =
     audience === 'ALL' ? summary.total : audience === 'VERIFIED' ? summary.verified : summary.active
+
+  const previewHtml = useMemo(
+    () =>
+      buildBroadcastEmail({
+        subject: subject.trim() || 'Naslov emaila',
+        message: message.trim() || 'Ovdje ide tekst tvoje poruke...',
+        unsubscribeUrl: '#odjava',
+        appUrl,
+      }).html,
+    [subject, message, appUrl]
+  )
+
+  function applyPreset() {
+    const isPresetContent = BROADCAST_PRESETS.some(
+      p => p.subject === subject.trim() && p.message === message.trim()
+    )
+    const hasContent = subject.trim().length > 0 || message.trim().length > 0
+    if (hasContent && !isPresetContent) {
+      if (!window.confirm('Zamijeniti trenutni sadržaj generisanim emailom?')) return
+    }
+    const preset = pickBroadcastPreset(presetId)
+    setPresetId(preset.id)
+    setSubject(preset.subject)
+    setMessage(preset.message)
+    setLastResult(null)
+    toast.success(`Generisan email: ${preset.label}. Klikni ponovo za drugu varijantu.`)
+  }
+
+  function openPreview() {
+    if (subject.trim().length < 3 || message.trim().length < 10) {
+      toast.error('Prvo generiši email ili upiši naslov i poruku.')
+      return
+    }
+    setPreviewOpen(true)
+  }
 
   async function run(test: boolean) {
     if (!configured) {
@@ -90,6 +140,7 @@ export function AdminBroadcastSection({
           setLastResult(`Uspješno poslano na ${sent}/${total}.`)
           setSubject('')
           setMessage('')
+          setPresetId(undefined)
         }
       }
     } catch (err) {
@@ -125,10 +176,41 @@ export function AdminBroadcastSection({
         )}
 
         <p className="text-xs text-muted-foreground">
-          Pošalji obavještenje, poziv ili promotivni email svim registrovanim korisnicima. Prazan
-          red pravi novi pasus; linkovi se automatski pretvaraju u klikabilne. Na dno se dodaje
-          link za odjavu, a odjavljeni korisnici se preskaču.
+          Pošalji obavještenje, poziv ili promotivni email svim registrovanim korisnicima. Formatiranje
+          u poruci: <code className="font-mono">**podebljano**</code>,{' '}
+          <code className="font-mono">- stavka liste</code>,{' '}
+          <code className="font-mono">## podnaslov</code>; linkovi se automatski pretvaraju u
+          klikabilne. Na dno se dodaje link za odjavu, a odjavljeni korisnici se preskaču.
         </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/20">
+          <div className="flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-300">
+            <Sparkles className="h-4 w-4 shrink-0" />
+            <span>Ne da ti se pisati? Generiši gotov, vizuelno lijep email i po potrebi ga prilagodi.</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={applyPreset}
+              disabled={sending !== null}
+              className="rounded-xl"
+            >
+              <Sparkles className="h-4 w-4" />
+              Generiši email
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={openPreview}
+              disabled={sending !== null}
+              className="rounded-xl"
+            >
+              <Eye className="h-4 w-4" />
+              Pregled
+            </Button>
+          </div>
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-[1fr_260px]">
           <div className="space-y-1.5">
@@ -228,6 +310,39 @@ export function AdminBroadcastSection({
           </div>
         </div>
       </CardContent>
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-w-2xl gap-3 p-4 sm:p-5">
+          <DialogHeader>
+            <DialogTitle className="text-base">Pregled emaila</DialogTitle>
+            <DialogDescription className="text-xs">
+              Ovako će email izgledati u inboxu. Link za odjavu se automatski dodaje svakom
+              primaocu.
+            </DialogDescription>
+          </DialogHeader>
+          <iframe
+            title="Pregled emaila"
+            srcDoc={previewHtml}
+            sandbox=""
+            className="h-[60vh] max-h-[560px] min-h-[340px] w-full rounded-xl border bg-[#edf3f0]"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={applyPreset}
+              disabled={sending !== null}
+              className="rounded-xl"
+            >
+              <Sparkles className="h-4 w-4" />
+              Druga varijanta
+            </Button>
+            <Button size="sm" onClick={() => setPreviewOpen(false)} className="rounded-xl">
+              Zatvori
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Card>
   )
 }

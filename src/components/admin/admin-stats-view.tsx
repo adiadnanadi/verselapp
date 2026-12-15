@@ -94,12 +94,14 @@ export function AdminStatsView({
   email,
   emailConfigured,
   broadcastSummary,
+  appUrl,
 }: {
   stats: AdminStats
   users: AdminUserRow[]
   email: string
   emailConfigured: boolean
   broadcastSummary: BroadcastSummary
+  appUrl: string
 }) {
   const router = useRouter()
   const [refreshing, setRefreshing] = useState(false)
@@ -149,6 +151,7 @@ export function AdminStatsView({
         configured={emailConfigured}
         summary={broadcastSummary}
         adminEmail={email}
+        appUrl={appUrl}
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
