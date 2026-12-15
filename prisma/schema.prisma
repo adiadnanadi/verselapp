@@ -24,6 +24,7 @@ model User {
   resetTokenExpiresAt DateTime?
   accessUntil        DateTime? // do kada traje pristup; null = probni period (createdAt + 1h)
   accessRequestedAt  DateTime? // kada je korisnik zatražio produženje pristupa
+  marketingOptOutAt  DateTime? // kada se korisnik odjavio od email obavještenja
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
   quizSessions       QuizSession[]

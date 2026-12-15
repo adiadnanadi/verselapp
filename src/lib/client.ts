@@ -89,6 +89,27 @@ export const api = {
       handle<{ ok: boolean; user: import('./types').UserInfo }>(r)
     ),
 
+  adminBroadcast: (body: {
+    subject: string
+    message: string
+    audience: 'ALL' | 'VERIFIED' | 'ACTIVE'
+    test?: boolean
+  }) =>
+    fetch('/api/admin/broadcast', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).then(r =>
+      handle<{
+        ok: boolean
+        test?: boolean
+        total?: number
+        sent: number
+        failed?: number
+        error?: string
+      }>(r)
+    ),
+
   meta: () => fetch('/api/quiz/meta').then(r => handle<import('./types').QuizMeta>(r)),
 
   start: (body: { subject: string; school: string; mode: string; count?: number; topic?: string | null }) =>

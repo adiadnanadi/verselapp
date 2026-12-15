@@ -32,7 +32,9 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { AdminStats } from '@/lib/admin-stats'
 import type { AdminUserRow } from '@/lib/admin-users'
+import type { BroadcastSummary } from '@/lib/broadcast'
 import { AdminUsersSection } from '@/components/admin/admin-users-section'
+import { AdminBroadcastSection } from '@/components/admin/admin-broadcast-section'
 
 const dailyConfig = {
   count: {
@@ -90,10 +92,14 @@ export function AdminStatsView({
   stats,
   users,
   email,
+  emailConfigured,
+  broadcastSummary,
 }: {
   stats: AdminStats
   users: AdminUserRow[]
   email: string
+  emailConfigured: boolean
+  broadcastSummary: BroadcastSummary
 }) {
   const router = useRouter()
   const [refreshing, setRefreshing] = useState(false)
@@ -138,6 +144,12 @@ export function AdminStatsView({
       </div>
 
       <AdminUsersSection users={users} />
+
+      <AdminBroadcastSection
+        configured={emailConfigured}
+        summary={broadcastSummary}
+        adminEmail={email}
+      />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {cards.map(c => (

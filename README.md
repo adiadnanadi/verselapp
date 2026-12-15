@@ -49,6 +49,25 @@ Postgres, pa oba hosta mogu koristiti istu bazu bez gubljenja podataka.
 - Ovo je ručno odobravanje, bez online plaćanja. Stripe/PayPal se može dodati
   kasnije ako zatreba.
 
+## Slanje emailova korisnicima (admin)
+
+U admin panelu (`/admin`), sekcija **„Pošalji email korisnicima“**, admin može
+poslati email svim registrovanim korisnicima (ili samo onima sa potvrđenim
+emailom / aktivnim pristupom).
+
+- Emailovi idu preko **Brevo API-ja** (isti ključ kao verifikacija):
+  1. Napravi nalog na [brevo.com](https://www.brevo.com) (free plan: 300 emailova/dan).
+  2. **Senders & Domains → Senders** — dodaj i potvrdi email pošiljaoca
+     (npr. svoj Gmail) ili domen.
+  3. **Settings → SMTP & API → API Keys** — napravi API key (`xkeysib-...`).
+  4. U Vercel → Environment Variables dodaj `BREVO_API_KEY`, opciono
+     `BREVO_SENDER_EMAIL` i `BREVO_SENDER_NAME`, pa redeploy.
+- Prvo klikni **„Pošalji test meni“** da provjeriš da slanje radi.
+- Poruka je običan tekst: prazan red pravi novi pasus, linkovi postaju
+  klikabilni. Na dno se automatski dodaje link za odjavu (korisnik može da se
+  odjavi, a odjavljeni se preskaču pri slanju).
+- Ako `BREVO_API_KEY` nije podešen, dugmad za slanje su zaključana uz uputu.
+
 ## Lokalno pokretanje
 
 ```bash
