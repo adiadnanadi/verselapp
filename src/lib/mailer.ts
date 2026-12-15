@@ -7,7 +7,7 @@ import 'server-only'
 
 const SENDER = {
   name: process.env.BREVO_SENDER_NAME || 'Kviz Matura',
-  email: process.env.BREVO_SENDER_EMAIL || 'naidaselmic2006@gmail.com',
+  email: process.env.BREVO_SENDER_EMAIL || 'adnansahanic40@gmail.com',
 }
 
 // Javni URL aplikacije (linkovi u emailovima). Na Vercelu postavi APP_URL

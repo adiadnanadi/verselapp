@@ -58,7 +58,8 @@ emailom / aktivnim pristupom).
 - Emailovi idu preko **Brevo API-ja** (isti ključ kao verifikacija):
   1. Napravi nalog na [brevo.com](https://www.brevo.com) (free plan: 300 emailova/dan).
   2. **Senders & Domains → Senders** — dodaj i potvrdi email pošiljaoca
-     (npr. svoj Gmail) ili domen.
+     (npr. svoj Gmail) ili domen. Trenutni pošiljalac je
+     `adnansahanic40@gmail.com` (potvrđen sender).
   3. **Settings → SMTP & API → API Keys** — napravi API key (`xkeysib-...`).
   4. U Vercel → Environment Variables dodaj `BREVO_API_KEY`, opciono
      `BREVO_SENDER_EMAIL` i `BREVO_SENDER_NAME`, pa redeploy.
