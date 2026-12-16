@@ -75,6 +75,15 @@ function App() {
     return () => window.removeEventListener('kviz:access-expired', onAccessExpired)
   }, [refreshUser])
 
+  useEffect(() => {
+    const onSessionInvalid = () => {
+      setUser(null)
+      setActiveQuiz(null)
+    }
+    window.addEventListener('kviz:session-invalid', onSessionInvalid)
+    return () => window.removeEventListener('kviz:session-invalid', onSessionInvalid)
+  }, [])
+
   const handleStart = useCallback(
     async (params: { subject: string; school: string; mode: 'UCENJE' | 'TEST'; count?: number; topic?: string | null }) => {
       try {
@@ -201,7 +210,7 @@ function App() {
       <footer className="mt-auto border-t border-border/60 py-6">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-muted-foreground sm:flex-row sm:px-6">
           <p>Kviz Matura — banka pitanja za matematiku, bosanski i engleski jezik.</p>
-          <p>1581 pitanja · osnovna i srednja škola · mod učenja i mod testiranja · zaštićeno od kopiranja</p>
+          <p>1581 pitanja · pristup 5 KM do kraja školske godine · jedan nalog = jedan uređaj</p>
         </div>
       </footer>
     </div>

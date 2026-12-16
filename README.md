@@ -1,7 +1,7 @@
 # Kviz Matura — Vercel (Neon Postgres)
 
 Next.js 16 + Prisma/Postgres aplikacija sa dva moda igranja (učenje i test),
-registracijom, statistikom i zaštitom od skrejpanja pitanja.
+registracijom, statistikom, 24h probnim pristupom i zaštitom od skrejpanja pitanja.
 
 Ovaj repo je **Vercel verzija** — odvojen od Render deploya. Baza je Neon
 Postgres, pa oba hosta mogu koristiti istu bazu bez gubljenja podataka.
@@ -36,16 +36,24 @@ Postgres, pa oba hosta mogu koristiti istu bazu bez gubljenja podataka.
 5. Provjeri `https://<domena>/api/quiz/meta` — treba vratiti JSON sa brojem
    pitanja (status 200).
 
-## Pristup i naplata (trial)
+## Pristup i naplata
 
-- Novi korisnik automatski dobija **1 sat** pristupa od registracije.
-- U gornjem uglu korisnik vidi preostalo vrijeme (npr. `Pristup: 59min`).
-- Kada pristup istekne, prikazuje se ekran **„Pristup je istekao“** sa dugmetom
-  **„Zatraži produženje“**; zahtjev se pojavi u admin panelu.
+- Cijena pristupa je **5 KM** i važi **do kraja školske godine** (30.06.).
+- Novi korisnik automatski dobija **24 sata** probnog pristupa od registracije.
+- U gornjem uglu korisnik vidi preostalo vrijeme (npr. `Pristup: 23h`).
+- Kada pristup istekne, prikazuje se ekran **„Aktiviraj pristup“** sa cijenom,
+  metodama plaćanja (**AirCash**, **XBON**, **uplata na račun**) i dugmetom
+  **„Zatraži podatke za uplatu“**; zahtjev se pojavi u admin panelu.
+- Tačni podaci za uplatu se dodaju u `src/lib/pricing.ts` (`PAYMENT_NOTE`) kada
+  budu poznati; do tada korisnik dobija generičku poruku.
 - Admin panel je na `/admin`. Pristup imaju samo emailovi iz `ADMIN_EMAILS`.
-  U panelu je tabela korisnika (ime, email, rok), ručni datum/vrijeme,
-  brzi dugmići **+1 / +7 / +30 dana** i opcija **Ukloni** pristup.
-- Admin nalog je izuzet od ograničenja (neograničen pristup).
+  U panelu je tabela korisnika (ime, email, rok), ručni datum/vrijeme, brzi
+  dugmići **+1 / +7 / +30 dana**, **„Do kraja godine“** i opcija **Ukloni**.
+- Admin nalog je izuzet od ograničenja pristupa (neograničen), ali i admin
+  sesija poštuje pravilo jednog uređaja.
+- **Jedan nalog — jedan uređaj:** JWT sadrži `sid`, a `User.activeSessionId`
+  čuva samo posljednju sesiju. Novi login automatski odjavljuje prethodni
+  uređaj (stari cookie više nije validan).
 - Ovo je ručno odobravanje, bez online plaćanja. Stripe/PayPal se može dodati
   kasnije ako zatreba.
 

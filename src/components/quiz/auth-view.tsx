@@ -11,11 +11,13 @@ import {
   ArrowLeft,
   MailCheck,
   Send,
+  ShieldCheck,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api } from '@/lib/client'
+import { PRICE_KM, TRIAL_HOURS } from '@/lib/pricing'
 import type { UserInfo } from '@/lib/types'
 
 export function AuthView({
@@ -187,7 +189,7 @@ export function AuthView({
                 ? 'Unesi email i poslat ćemo ti link za postavku nove lozinke.'
                 : isLogin
                   ? 'Prijavi se i nastavi gdje si stao.'
-                  : 'Registracija je besplatna — potrebni su samo ime i email.'}
+                  : `Napravi nalog — ${TRIAL_HOURS} sata probe, zatim ${PRICE_KM} KM do kraja školske godine.`}
             </p>
           </div>
 
@@ -337,6 +339,16 @@ export function AuthView({
                 'Kreiraj račun'
               )}
             </Button>
+
+            {mode === 'register' && (
+              <p className="flex items-start gap-2 rounded-xl bg-secondary/60 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span>
+                  <b className="text-foreground">Jedan nalog — jedan uređaj.</b> Prijava na
+                  drugom uređaju automatski odjavljuje prethodni.
+                </span>
+              </p>
+            )}
           </form>
         </div>
       </motion.div>

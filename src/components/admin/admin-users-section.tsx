@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import {
   CalendarClock,
   Check,
+  GraduationCap,
   Loader2,
   ShieldCheck,
   Trash2,
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/table'
 import { api } from '@/lib/client'
 import { formatDateTime, formatRemaining, toLocalInputValue } from '@/lib/access-format'
+import { PRICE_KM, schoolYearEnd, schoolYearEndLabel } from '@/lib/pricing'
 import type { AdminUserRow } from '@/lib/admin-users'
 import { toast } from 'sonner'
 
@@ -39,8 +41,9 @@ export function AdminUsersSection({ users }: { users: AdminUserRow[] }) {
       </CardHeader>
       <CardContent>
         <p className="mb-3 text-xs text-muted-foreground">
-          Novi korisnici automatski dobiju 1 sat. Ovdje produži pristup, postavi tačan
-          datum ili ga ukloni. Zahtjevi korisnika su označeni žutom oznakom.
+          Novi korisnici automatski dobiju 24 sata probe. Naplata je {PRICE_KM} KM do kraja
+          školske godine — nakon provjere uplate klikni „Do kraja godine“. Zahtjevi
+          korisnika su označeni žutom oznakom.
         </p>
         <div className="overflow-x-auto">
           <Table className="min-w-[940px]">
@@ -237,6 +240,17 @@ function UserAccessRow({ user }: { user: AdminUserRow }) {
                 className="h-7 rounded-lg px-2 text-[11px]"
               >
                 +30 dana
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => save(schoolYearEnd().toISOString())}
+                disabled={saving}
+                className="h-7 rounded-lg px-2 text-[11px]"
+                title={`Postavi pristup do ${schoolYearEndLabel()}`}
+              >
+                <GraduationCap className="mr-1 h-3 w-3" />
+                Do kraja godine
               </Button>
               <Button
                 size="sm"

@@ -19,6 +19,9 @@ async function handle<T>(res: Response): Promise<T> {
     if (payload.code === 'ACCESS_EXPIRED' && typeof window !== 'undefined') {
       window.dispatchEvent(new Event('kviz:access-expired'))
     }
+    if (res.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('kviz:session-invalid'))
+    }
     throw new ApiError(payload.error || `Greška ${res.status}`, res.status, payload.code)
   }
   return data as T

@@ -22,7 +22,8 @@ model User {
   verificationToken  String?       @unique
   resetToken         String?       @unique // link za reset lozinke (jednokratni)
   resetTokenExpiresAt DateTime?
-  accessUntil        DateTime? // do kada traje pristup; null = probni period (createdAt + 1h)
+  activeSessionId    String? // samo jedan uređaj: novi login zamjenjuje staru sesiju
+  accessUntil        DateTime? // do kada traje pristup; null = probni period (createdAt + TRIAL_MS)
   accessRequestedAt  DateTime? // kada je korisnik zatražio produženje pristupa
   marketingOptOutAt  DateTime? // kada se korisnik odjavio od email obavještenja
   createdAt          DateTime      @default(now())

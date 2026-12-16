@@ -2,8 +2,9 @@ import 'server-only'
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { isAdminEmail } from '@/lib/admin'
+import { TRIAL_HOURS } from '@/lib/pricing'
 
-export const TRIAL_MS = 60 * 60 * 1000 // 1 sat probnog pristupa
+export const TRIAL_MS = TRIAL_HOURS * 60 * 60 * 1000 // 24 sata probnog pristupa
 
 export type AccessFields = {
   accessUntil: string
@@ -19,7 +20,7 @@ type AccessUser = {
   accessRequestedAt: Date | null
 }
 
-/** accessUntil je izvor istine; za stare korisnike bez polja računa se createdAt + 1h. */
+/** accessUntil je izvor istine; za stare korisnike bez polja računa se createdAt + probni period. */
 export function effectiveAccessUntil(user: Pick<AccessUser, 'createdAt' | 'accessUntil'>): Date {
   return user.accessUntil ?? new Date(user.createdAt.getTime() + TRIAL_MS)
 }

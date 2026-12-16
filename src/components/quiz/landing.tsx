@@ -16,8 +16,17 @@ import {
   Trophy,
   Play,
   Zap,
+  Smartphone,
+  Wallet,
+  Landmark,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  PRICE_KM,
+  PAYMENT_METHODS,
+  PAYMENT_NOTE,
+  schoolYearEndLabel,
+} from '@/lib/pricing'
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -116,6 +125,12 @@ const steps = [
   },
 ]
 
+const paymentIcons = {
+  aircash: Smartphone,
+  xbon: Wallet,
+  bank: Landmark,
+} as const
+
 const marquee = [
   'Matematika',
   'Bosanski jezik',
@@ -134,7 +149,7 @@ export function Landing({
   user: { name: string } | null
   onStart: () => void
 }) {
-  const ctaLabel = user ? `Nastavi kao ${user.name.split(' ')[0]}` : 'Počni besplatno'
+  const ctaLabel = user ? `Nastavi kao ${user.name.split(' ')[0]}` : 'Počni odmah'
 
   return (
     <main className="relative overflow-hidden">
@@ -176,8 +191,8 @@ export function Landing({
                   className="mt-5 max-w-xl text-pretty text-sm leading-relaxed text-emerald-50/70 sm:text-base"
                 >
                   Matematika, bosanski i engleski jezik na jednom mjestu. Uči uz
-                  objašnjenja ili se testiraj kao na pravom ispitu — sve na telefonu
-                  i računaru.
+                  objašnjenja ili se testiraj kao na pravom ispitu — prvih 24 sata
+                  probno, zatim {PRICE_KM} KM do kraja školske godine.
                 </motion.p>
 
                 <motion.div
@@ -419,6 +434,107 @@ export function Landing({
         </div>
       </section>
 
+      <section className="mx-auto max-w-5xl px-4 pb-6 pt-14 sm:px-6" aria-label="Cijena i plaćanje">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.5 }}
+          className="overflow-hidden rounded-[2rem] border bg-card shadow-sm sm:rounded-[2.5rem]"
+        >
+          <div className="grid lg:grid-cols-[0.92fr_1.08fr]">
+            <div className="relative overflow-hidden bg-[#07150f] p-6 text-white sm:p-9">
+              <div aria-hidden className="pointer-events-none absolute inset-0">
+                <div className="hero-grid absolute inset-0" />
+                <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-lime-400/20 blur-3xl" />
+              </div>
+              <div className="relative">
+                <span className="inline-flex items-center gap-2 rounded-full border border-lime-400/30 bg-lime-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-lime-300">
+                  <Zap className="h-3 w-3" /> Pristup
+                </span>
+                <div className="mt-5 flex items-end gap-2">
+                  <span className="font-heading text-6xl font-extrabold leading-none tracking-tight text-lime-300 sm:text-7xl">
+                    {PRICE_KM}
+                  </span>
+                  <span className="pb-1.5 font-heading text-2xl font-extrabold text-white">KM</span>
+                </div>
+                <p className="mt-3 text-sm font-medium text-emerald-50/75">
+                  za pristup do kraja školske godine, do {schoolYearEndLabel()}
+                </p>
+                <ul className="mt-5 space-y-2.5 text-sm text-emerald-50/85">
+                  {[
+                    '24 sata probnog pristupa',
+                    'Sva pitanja, objašnjenja i testovi',
+                    'Bez mjesečne pretplate i skrivenih troškova',
+                  ].map(item => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  size="lg"
+                  onClick={onStart}
+                  className="mt-6 h-12 w-full rounded-2xl bg-lime-400 text-base font-extrabold text-emerald-950 shadow-lg shadow-lime-400/20 hover:bg-lime-300 sm:w-auto sm:px-7"
+                >
+                  {user ? 'Nastavi učenje' : 'Aktiviraj pristup'}
+                  <ArrowRight className="ml-1 h-4.5 w-4.5" />
+                </Button>
+                <p className="mt-3 text-[11px] font-medium text-emerald-100/50">
+                  Napravi nalog — 24 sata probe, bez kartice.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-6 sm:p-9">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+                Plaćanje
+              </p>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight">
+                Jednostavno, bez komplikacija.
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Uplatu obavi jednom od metoda ispod, a pristup se aktivira do kraja
+                školske godine.
+              </p>
+
+              <div className="mt-5 space-y-2.5">
+                {PAYMENT_METHODS.map(method => {
+                  const Icon = paymentIcons[method.id]
+                  return (
+                    <div
+                      key={method.id}
+                      className="flex items-center gap-3 rounded-2xl border bg-background/60 p-3"
+                    >
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary">
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold">{method.name}</p>
+                        <p className="text-xs text-muted-foreground">{method.desc}</p>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <p className="mt-4 rounded-2xl bg-secondary/60 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                {PAYMENT_NOTE}
+              </p>
+
+              <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-amber-200/70 bg-amber-50/70 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-950/30">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-200/90">
+                  <b>Jedan nalog — jedan uređaj.</b> Prijava na drugom uređaju automatski
+                  odjavljuje prethodni. Dijeljenje naloga nije dozvoljeno.
+                </p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
       <section className="mx-auto max-w-5xl px-4 pb-6 pt-14 sm:px-6" aria-label="Modovi rada">
         <div className="max-w-2xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
@@ -568,7 +684,7 @@ export function Landing({
               <ArrowRight className="ml-1 h-5 w-5" />
             </Button>
             <p className="mt-4 text-[11px] font-medium text-emerald-100/50">
-              Bez instalacije · radi na telefonu i računaru
+              24 sata probno · {PRICE_KM} KM do kraja školske godine · jedan uređaj
             </p>
           </div>
         </div>
