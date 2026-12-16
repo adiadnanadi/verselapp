@@ -45,7 +45,7 @@ function renderMessage(message: string): string {
     if (paragraph.length === 0) return
     const html = paragraph.map(renderInline).join('<br/>')
     out.push(
-      `<p style="margin:0 0 15px;font-size:15px;line-height:1.65;color:#374151;">${html}</p>`
+      `<p style="margin:0 0 15px;font-size:15px;line-height:1.65;color:#111827;">${html}</p>`
     )
     paragraph = []
   }
@@ -132,7 +132,8 @@ function classicHtml(p: TemplateParts): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light only" />
+<meta name="supported-color-schemes" content="light only" />
 <title>${p.subjectHtml}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#edf3f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
@@ -143,22 +144,22 @@ function classicHtml(p: TemplateParts): string {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;">
           <tr>
             <td style="padding:0 0 14px;text-align:center;">
-              <span style="display:inline-block;background-color:#059669;color:#ffffff;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:8px 15px;border-radius:999px;">Kviz Matura</span>
+              <span style="display:inline-block;background-color:#059669;color:#f8fafc;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:8px 15px;border-radius:999px;">Kviz Matura</span>
             </td>
           </tr>
           <tr>
             <td style="background-color:#059669;background-image:linear-gradient(135deg,#047857 0%,#10b981 100%);border-radius:20px 20px 0 0;padding:30px 28px 26px;">
               <p style="margin:0 0 8px;font-size:11px;line-height:1.4;letter-spacing:1.6px;text-transform:uppercase;color:#d1fae5;font-weight:700;">Priprema za eksternu maturu</p>
-              <h1 style="margin:0;font-size:25px;line-height:1.3;font-weight:800;color:#ffffff;">${p.subjectHtml}</h1>
+              <h1 style="margin:0;font-size:25px;line-height:1.3;font-weight:800;color:#f8fafc;">${p.subjectHtml}</h1>
             </td>
           </tr>
           <tr>
-            <td style="background-color:#ffffff;border:1px solid #e2e8e5;border-top:0;border-radius:0 0 20px 20px;padding:30px 28px 28px;">
-              <div style="font-size:15px;line-height:1.65;color:#374151;">${p.bodyHtml}</div>
+            <td style="background-color:#f8fafc;border:1px solid #e2e8e5;border-top:0;border-radius:0 0 20px 20px;padding:30px 28px 28px;">
+              <div style="font-size:15px;line-height:1.65;color:#111827;">${p.bodyHtml}</div>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 6px;">
                 <tr>
                   <td style="border-radius:12px;background-color:#059669;">
-                    <a href="${p.appUrl}" style="display:inline-block;padding:14px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">Počni učiti sada &rarr;</a>
+                    <a href="${p.appUrl}" style="display:inline-block;padding:14px 26px;font-size:15px;font-weight:700;color:#f8fafc;text-decoration:none;border-radius:12px;">Počni učiti sada &rarr;</a>
                   </td>
                 </tr>
               </table>
@@ -190,7 +191,8 @@ function modernHtml(p: TemplateParts): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light only" />
+<meta name="supported-color-schemes" content="light only" />
 <title>${p.subjectHtml}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#0b1f16;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
@@ -212,13 +214,13 @@ function modernHtml(p: TemplateParts): string {
           <tr>
             <td style="background-color:#0f2e20;background-image:linear-gradient(160deg,#0f2e20 0%,#14532d 55%,#166534 100%);border-radius:24px 24px 0 0;padding:34px 30px 32px;">
               <span style="display:inline-block;background-color:#a3e635;color:#0b1f16;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:7px 12px;border-radius:999px;">Spremi maturu</span>
-              <h1 style="margin:16px 0 0;font-size:29px;line-height:1.18;font-weight:800;letter-spacing:-0.4px;color:#ffffff;">${p.subjectHtml}</h1>
+              <h1 style="margin:16px 0 0;font-size:29px;line-height:1.18;font-weight:800;letter-spacing:-0.4px;color:#f8fafc;">${p.subjectHtml}</h1>
               <p style="margin:14px 0 0;font-size:13px;line-height:1.5;font-weight:600;color:#86efac;">Matematika &middot; Bosanski &middot; Engleski &nbsp;|&nbsp; 1500+ pitanja</p>
             </td>
           </tr>
           <tr>
-            <td style="background-color:#ffffff;padding:30px 30px 6px;">
-              <div style="font-size:15px;line-height:1.65;color:#374151;">${p.bodyHtml}</div>
+            <td style="background-color:#f8fafc;padding:30px 30px 6px;">
+              <div style="font-size:15px;line-height:1.65;color:#111827;">${p.bodyHtml}</div>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;background-color:#f4f9f5;border:1px solid #e3efe6;border-radius:16px;">
                 <tr>
                   <td align="center" width="33%" style="padding:16px 6px;font-size:19px;line-height:1.1;font-weight:800;color:#14532d;">1500+
