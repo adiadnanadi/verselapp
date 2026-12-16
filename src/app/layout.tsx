@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: "Kviz Matura — Banka pitanja: Matematika, Bosanski, Engleski",
   description:
     "Interaktivna aplikacija za učenje i testiranje: 1581 pitanje iz matematike, bosanskog i engleskog jezika — osnovna i srednja škola u jednoj aplikaciji. Mod učenja sa objašnjenjima i mod testiranja kao pravi ispit.",
-  keywords: ["kviz", "matematika", "bosanski jezik", "engleski jezik", "matura", "završni rad", "pitanja", "učenje", "testiranje"],
+  keywords: ["kviz", "matematika", "bosanski jezik", "engleski jezik", "matura", "priprema za maturu", "pitanja", "učenje", "testiranje"],
   authors: [{ name: "Kviz Matura" }],
 };
 

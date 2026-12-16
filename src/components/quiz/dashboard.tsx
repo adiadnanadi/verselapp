@@ -124,8 +124,8 @@ export function Dashboard({
       >
         {(
           [
-            { id: 'SREDNJA', icon: GraduationCap, title: 'Srednja škola', desc: 'matura' },
-            { id: 'OSNOVNA', icon: School, title: 'Osnovna škola', desc: 'završni rad' },
+            { id: 'SREDNJA', icon: GraduationCap, title: 'Srednja škola' },
+            { id: 'OSNOVNA', icon: School, title: 'Osnovna škola' },
           ] as const
         ).map(s => (
           <button
@@ -140,12 +140,7 @@ export function Dashboard({
             }`}
           >
             <s.icon className="h-4.5 w-4.5" />
-            <span className="leading-tight">
-              {s.title}
-              <span className={`ml-1.5 text-[10px] font-semibold uppercase ${school === s.id ? 'text-white/75' : 'text-muted-foreground/60'}`}>
-                {s.desc}
-              </span>
-            </span>
+            <span>{s.title}</span>
           </button>
         ))}
       </motion.div>

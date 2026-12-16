@@ -168,6 +168,35 @@
 }
 
 /* suptilna animacija za tačne/ netačne kartice */
+/* mreža u tamnom hero dijelu landinga */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(163 230 53 / 8%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(163 230 53 / 8%) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse 78% 68% at 50% 0%, black 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 0%, black 20%, transparent 78%);
+}
+
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marquee-x 36s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
 /* suptilna mreža u pozadini kviza */
 .quiz-grid {
   background-image:
