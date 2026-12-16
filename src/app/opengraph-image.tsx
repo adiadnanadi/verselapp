@@ -5,8 +5,8 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 const options = [
-  { letter: 'A', text: '20', correct: false },
-  { letter: 'B', text: '24', correct: true },
+  { letter: 'A', text: '20', correct: true },
+  { letter: 'B', text: '24', correct: false },
   { letter: 'C', text: '28', correct: false },
 ]
 

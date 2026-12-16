@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
   Sigma,
@@ -282,8 +283,8 @@ export function Landing({
 
                   <div className="mt-3 space-y-1.5">
                     {[
-                      { letter: 'A', text: '20', state: 'idle' },
-                      { letter: 'B', text: '24', state: 'correct' },
+                      { letter: 'A', text: '20', state: 'correct' },
+                      { letter: 'B', text: '24', state: 'idle' },
                       { letter: 'C', text: '28', state: 'idle' },
                       { letter: 'D', text: '32', state: 'idle' },
                     ].map(o => (
@@ -378,7 +379,7 @@ export function Landing({
         ))}
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 pb-4 sm:px-6" aria-label="Predmeti">
+      <section id="predmeti" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-4 sm:px-6" aria-label="Predmeti">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
@@ -679,6 +680,54 @@ export function Landing({
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
             </details>
           ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-4 pt-14 sm:px-6" aria-label="Besplatni vodiči">
+        <div className="rounded-[2rem] border bg-card p-5 shadow-sm sm:p-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-lg">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Besplatni vodiči</p>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                Priprema počinje informacijom.
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Struktura ispita, lokalni podaci za TK i plan pripreme — sve na jednom mjestu, bez prijave.
+            </p>
+          </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                href: '/eksterna-matura',
+                title: 'Eksterna matura',
+                desc: 'Struktura ispita, predmeti i plan od 30 dana.',
+              },
+              {
+                href: '/eksterna-matura-tk',
+                title: 'Eksterna matura TK',
+                desc: 'Škole, rezultati 2025/2026. i svih 13 općina.',
+              },
+              {
+                href: '/sve-za-maturu',
+                title: 'Sve za maturu',
+                desc: 'Vodiči, predmeti i probni kviz na jednom mjestu.',
+              },
+            ].map(guide => (
+              <Link
+                key={guide.href}
+                href={guide.href}
+                className="group rounded-2xl border bg-background/60 p-4 transition-colors hover:border-primary/40 hover:bg-secondary/40"
+              >
+                <p className="text-sm font-bold">{guide.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{guide.desc}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">
+                  Otvori vodič
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
