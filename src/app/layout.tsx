@@ -21,6 +21,9 @@ export const metadata: Metadata = {
     "Interaktivna aplikacija za učenje i testiranje: 1581 pitanje iz matematike, bosanskog i engleskog jezika — osnovna i srednja škola u jednoj aplikaciji. Mod učenja sa objašnjenjima i mod testiranja kao pravi ispit.",
   keywords: ["kviz", "matematika", "bosanski jezik", "engleski jezik", "matura", "priprema za maturu", "pitanja", "učenje", "testiranje"],
   authors: [{ name: "Kviz Matura" }],
+  verification: {
+    google: "1IXIy2Llfuya-RHa8jSmLwozVPS5P4jXEgBgR5up2q4",
+  },
 };
 
 export const viewport: Viewport = {
