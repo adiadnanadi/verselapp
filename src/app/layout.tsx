@@ -3,6 +3,9 @@ import { Sora, Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { TrackBeacon } from "@/components/track-beacon";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+
+const SITE_TITLE = "Kviz Matura — Banka pitanja: Matematika, Bosanski, Engleski";
 
 const sora = Sora({
   variable: "--font-heading",
@@ -16,13 +19,47 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Kviz Matura — Banka pitanja: Matematika, Bosanski, Engleski",
-  description:
-    "Interaktivna aplikacija za učenje i testiranje: 1581 pitanje iz matematike, bosanskog i engleskog jezika — osnovna i srednja škola u jednoj aplikaciji. Mod učenja sa objašnjenjima i mod testiranja kao pravi ispit.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   keywords: ["kviz", "matematika", "bosanski jezik", "engleski jezik", "matura", "priprema za maturu", "pitanja", "učenje", "testiranje"],
-  authors: [{ name: "Kviz Matura" }],
+  authors: [{ name: SITE_NAME }],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "bs_BA",
+    url: "/",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
   verification: {
     google: "1IXIy2Llfuya-RHa8jSmLwozVPS5P4jXEgBgR5up2q4",
+  },
+};
+
+const appJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  description: SITE_DESCRIPTION,
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Web",
+  inLanguage: "bs",
+  offers: {
+    "@type": "Offer",
+    price: "5",
+    priceCurrency: "BAM",
+    description: "Pristup do kraja školske godine",
+    url: `${SITE_URL}/`,
   },
 };
 
@@ -42,6 +79,10 @@ export default function RootLayout({
       <body
         className={`${sora.variable} ${inter.variable} antialiased bg-background text-foreground`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd).replace(/</g, "\\u003c") }}
+        />
         {children}
         <TrackBeacon />
         <Toaster position="top-center" richColors />

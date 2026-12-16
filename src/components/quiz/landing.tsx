@@ -19,8 +19,10 @@ import {
   Smartphone,
   Wallet,
   Landmark,
+  Plus,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { FAQ_ITEMS } from '@/lib/faq'
 import {
   PRICE_KM,
   PAYMENT_METHODS,
@@ -650,6 +652,32 @@ export function Landing({
               <h3 className="mt-3 font-bold">{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
             </motion.div>
+          ))}
+        </div>
+      </section>
+
+      <section id="faq" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-4 pt-14 sm:px-6" aria-label="Česta pitanja">
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
+            Česta pitanja
+          </p>
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Sve što trebaš znati prije početka.
+          </h2>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          {FAQ_ITEMS.map(item => (
+            <details
+              key={item.question}
+              className="group rounded-2xl border bg-card p-4 shadow-sm open:border-primary/30 sm:p-5"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold">
+                {item.question}
+                <Plus className="h-4 w-4 shrink-0 text-primary transition-transform group-open:rotate-45" />
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+            </details>
           ))}
         </div>
       </section>
