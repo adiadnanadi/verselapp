@@ -106,6 +106,15 @@ function App() {
     else setView('landing')
   }, [user])
 
+  const handleQuizExit = useCallback(() => {
+    setActiveQuiz(null)
+    setView('dashboard')
+  }, [])
+
+  const handleQuizFinished = useCallback(() => {
+    setView('results')
+  }, [])
+
   if (booting) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background">
@@ -169,25 +178,16 @@ function App() {
             mode={activeQuiz.mode}
             subject={activeQuiz.subject}
             school={activeQuiz.school}
-            onExit={() => {
-              setActiveQuiz(null)
-              setView('dashboard')
-            }}
-            onFinished={() => setView('results')}
+            onExit={handleQuizExit}
+            onFinished={handleQuizFinished}
           />
         )}
 
         {effectiveView === 'results' && activeQuiz && (
           <Results
             sessionId={activeQuiz.sessionId}
-            onDashboard={() => {
-              setActiveQuiz(null)
-              setView('dashboard')
-            }}
-            onHome={() => {
-              setActiveQuiz(null)
-              setView('dashboard')
-            }}
+            onDashboard={handleQuizExit}
+            onHome={handleQuizExit}
           />
         )}
 

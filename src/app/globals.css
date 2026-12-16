@@ -168,6 +168,22 @@
 }
 
 /* suptilna animacija za tačne/ netačne kartice */
+/* suptilna mreža u pozadini kviza */
+.quiz-grid {
+  background-image:
+    linear-gradient(to right, oklch(0.45 0.06 165 / 5%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.45 0.06 165 / 5%) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, black 15%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, black 15%, transparent 75%);
+}
+
+.dark .quiz-grid {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 4%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 4%) 1px, transparent 1px);
+}
+
 @keyframes pop-in {
   0% { transform: scale(0.96); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }

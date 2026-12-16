@@ -127,7 +127,7 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sessionId }),
-    }).then(r => handle<{ question?: import('./types').PublicQuestion; index?: number; total?: number; finished?: boolean; status?: string }>(r)),
+    }).then(r => handle<{ question?: import('./types').PublicQuestion; index?: number; total?: number; correctCount?: number; finished?: boolean; status?: string }>(r)),
 
   answer: (sessionId: string, selectedIndex: number) =>
     fetch('/api/quiz/answer', {
