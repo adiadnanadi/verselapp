@@ -4,7 +4,7 @@ import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { TRIAL_MS } from '@/lib/access'
 import { APP_URL, brevoSendBatch, isEmailConfigured, type BrevoMessage } from '@/lib/mailer'
-import { buildBroadcastEmail } from '@/lib/email-template'
+import { buildBroadcastEmail, type EmailStyle } from '@/lib/email-template'
 
 export type BroadcastAudience = 'ALL' | 'VERIFIED' | 'ACTIVE'
 
@@ -88,6 +88,7 @@ export async function sendBroadcastToEmail(opts: {
   userId?: string | null
   subject: string
   message: string
+  style?: EmailStyle
 }): Promise<{ ok: boolean; error?: string }> {
   if (!isEmailConfigured()) return { ok: false, error: 'BREVO_API_KEY nije podešen.' }
   const { html, text } = buildBroadcastEmail({
@@ -95,6 +96,7 @@ export async function sendBroadcastToEmail(opts: {
     message: opts.message,
     unsubscribeUrl: opts.userId ? unsubscribeUrl(opts.userId) : undefined,
     appUrl: APP_URL,
+    style: opts.style,
   })
   return brevoSendBatch([
     {
@@ -112,6 +114,7 @@ export async function sendBroadcastTest(opts: {
   name: string
   subject: string
   message: string
+  style?: EmailStyle
 }): Promise<{ ok: boolean; error?: string }> {
   const subject = `[TEST] ${opts.subject}`
   return sendBroadcastToEmail({
@@ -120,6 +123,7 @@ export async function sendBroadcastTest(opts: {
     userId: opts.userId,
     subject,
     message: opts.message,
+    style: opts.style,
   })
 }
 
@@ -127,6 +131,7 @@ export async function sendBroadcast(opts: {
   subject: string
   message: string
   audience: BroadcastAudience
+  style?: EmailStyle
 }): Promise<BroadcastResult> {
   if (!isEmailConfigured()) {
     return { total: 0, sent: 0, failed: 0, error: 'BREVO_API_KEY nije podešen.' }
@@ -150,6 +155,7 @@ export async function sendBroadcast(opts: {
         message: opts.message,
         unsubscribeUrl: unsubscribeUrl(r.id),
         appUrl: APP_URL,
+        style: opts.style,
       })
       return {
         to: [{ email: r.email, name: r.name }],

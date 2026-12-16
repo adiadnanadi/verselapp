@@ -68,6 +68,9 @@ emailom / aktivnim pristupom), kao i na **jedan proizvoljan email** preko opcije
 - Dugme **„Generiši email“** automatski popuni naslov i poruku gotovim,
   vizuelno lijepim emailom (više varijanti — klikni ponovo za drugu), a
   **„Pregled“** prikaže tačno kako će email izgledati u inboxu.
+- **Stil emaila**: `Moderni` (novi tamno-zeleni dizajn za učenike) ili
+  `Klasik` (stariji svijetli dizajn) — ako se novi ne svidi, vratiš se na stari
+  jednim klikom.
 - Formatiranje u poruci: `**podebljano**`, `- stavka liste`, `## podnaslov`;
   prazan red pravi novi pasus, linkovi postaju klikabilni. Na dno se automatski
   dodaje link za odjavu (korisnik može da se odjavi, a odjavljeni se preskaču

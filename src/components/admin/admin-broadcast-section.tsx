@@ -34,7 +34,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/client'
 import type { BroadcastAudience, BroadcastSummary } from '@/lib/broadcast'
 import { BROADCAST_PRESETS, pickBroadcastPreset } from '@/lib/broadcast-presets'
-import { buildBroadcastEmail } from '@/lib/email-template'
+import { DEFAULT_EMAIL_STYLE, buildBroadcastEmail, type EmailStyle } from '@/lib/email-template'
 import { toast } from 'sonner'
 
 type AudienceChoice = BroadcastAudience | 'CUSTOM'
@@ -56,6 +56,7 @@ export function AdminBroadcastSection({
 }) {
   const [audience, setAudience] = useState<AudienceChoice>('ALL')
   const [customEmail, setCustomEmail] = useState('')
+  const [style, setStyle] = useState<EmailStyle>(DEFAULT_EMAIL_STYLE)
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState<'test' | 'send' | null>(null)
@@ -81,8 +82,9 @@ export function AdminBroadcastSection({
         message: message.trim() || 'Ovdje ide tekst tvoje poruke...',
         unsubscribeUrl: '#odjava',
         appUrl,
+        style,
       }).html,
-    [subject, message, appUrl]
+    [subject, message, appUrl, style]
   )
 
   function applyPreset() {
@@ -149,6 +151,7 @@ export function AdminBroadcastSection({
         message: m,
         audience,
         test,
+        style,
         recipientEmail: audience === 'CUSTOM' ? customTarget : undefined,
       })
       if (test) {
@@ -211,7 +214,8 @@ export function AdminBroadcastSection({
           u poruci: <code className="font-mono">**podebljano**</code>,{' '}
           <code className="font-mono">- stavka liste</code>,{' '}
           <code className="font-mono">## podnaslov</code>; linkovi se automatski pretvaraju u
-          klikabilne. Na dno se dodaje link za odjavu, a odjavljeni korisnici se preskaču.
+          klikabilne. Na dno se dodaje link za odjavu, a odjavljeni korisnici se preskaču. Za stari
+          izgled emaila izaberi <b>„Klasik“</b> u polju <b>Stil emaila</b>.
         </p>
 
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/20">
@@ -243,7 +247,7 @@ export function AdminBroadcastSection({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-[1fr_260px]">
+        <div className="grid gap-3 sm:grid-cols-[1fr_220px_170px]">
           <div className="space-y-1.5">
             <label htmlFor="broadcast-subject" className="text-xs font-medium">
               Naslov
@@ -273,6 +277,22 @@ export function AdminBroadcastSection({
                 <SelectItem value="VERIFIED">Potvrđen email ({summary.verified})</SelectItem>
                 <SelectItem value="ACTIVE">Aktivni pristup ({summary.active})</SelectItem>
                 <SelectItem value="CUSTOM">Drugi email (unesi)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium">Stil emaila</label>
+            <Select
+              value={style}
+              onValueChange={v => setStyle(v as EmailStyle)}
+              disabled={sending !== null}
+            >
+              <SelectTrigger className="w-full rounded-xl">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="MODERN">Moderni (novo)</SelectItem>
+                <SelectItem value="CLASSIC">Klasik (staro)</SelectItem>
               </SelectContent>
             </Select>
           </div>

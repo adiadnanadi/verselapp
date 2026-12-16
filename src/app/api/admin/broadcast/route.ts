@@ -29,6 +29,7 @@ const schema = z.object({
     .email('Neispravan email primaoca.')
     .optional()
     .or(z.literal('')),
+  style: z.enum(['MODERN', 'CLASSIC']).default('MODERN'),
   test: z.boolean().optional().default(false),
 }).superRefine((val, ctx) => {
   if (!val.test && val.audience === 'CUSTOM' && !val.recipientEmail) {
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const { subject, message, audience, recipientEmail, test } = parsed.data
+    const { subject, message, audience, recipientEmail, style, test } = parsed.data
 
     if (test) {
       const rl = rateLimit(`broadcast-test:${session.uid}:${clientIp(req)}`, 5, 60_000)
@@ -88,6 +89,7 @@ export async function POST(req: Request) {
         name: admin.name,
         subject,
         message,
+        style,
       })
       if (!res.ok) {
         return NextResponse.json(
@@ -120,6 +122,7 @@ export async function POST(req: Request) {
         userId: target?.id ?? null,
         subject,
         message,
+        style,
       })
       if (!res.ok) {
         return NextResponse.json(
@@ -144,7 +147,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const result = await sendBroadcast({ subject, message, audience })
+    const result = await sendBroadcast({ subject, message, audience, style })
     if (result.total === 0) {
       return NextResponse.json(
         { error: 'Nema primalaca za odabranu grupu.' },

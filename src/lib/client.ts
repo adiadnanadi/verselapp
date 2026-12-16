@@ -94,6 +94,7 @@ export const api = {
     message: string
     audience: 'ALL' | 'VERIFIED' | 'ACTIVE' | 'CUSTOM'
     recipientEmail?: string
+    style?: 'MODERN' | 'CLASSIC'
     test?: boolean
   }) =>
     fetch('/api/admin/broadcast', {
